@@ -1,0 +1,456 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>SafePass - Decentralized NFT Ticketing Platform</title>
+    <style>
+        :root {
+            --bg-color: #0f172a;
+            --card-bg: #1e293b;
+            --accent-color: #6366f1;
+            --accent-hover: #4f46e5;
+            --text-main: #f8fafc;
+            --text-muted: #94a3b8;
+            --success: #10b981;
+            --warning: #f59e0b;
+            --border: #334155;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        body {
+            background-color: var(--bg-color);
+            color: var(--text-main);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+        }
+
+        /* Navbar Styling */
+        header {
+            background-color: rgba(30, 41, 59, 0.8);
+            backdrop-filter: blur(10px);
+            border-bottom: 1px solid var(--border);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .navbar {
+            max-width: 1200px;
+            margin: 0 auto;
+            padding: 1rem 2rem;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .logo {
+            font-size: 1.5rem;
+            font-weight: bold;
+            color: var(--text-main);
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            text-decoration: none;
+        }
+
+        .logo span {
+            color: var(--accent-color);
+        }
+
+        .nav-links {
+            display: flex;
+            list-style: none;
+            gap: 2rem;
+            align-items: center;
+        }
+
+        .nav-links a {
+            color: var(--text-muted);
+            text-decoration: none;
+            transition: color 0.3s;
+            font-size: 0.95rem;
+        }
+
+        .nav-links a:hover, .nav-links a.active {
+            color: var(--text-main);
+        }
+
+        .btn-connect {
+            background-color: var(--accent-color);
+            color: white;
+            border: none;
+            padding: 0.6rem 1.2rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: background-color 0.3s;
+        }
+
+        .btn-connect:hover {
+            background-color: var(--accent-hover);
+        }
+
+        /* Main Content Grid */
+        main {
+            max-width: 1200px;
+            width: 100%;
+            margin: 2rem auto;
+            padding: 0 2rem;
+            flex: 1;
+        }
+
+        /* Hero Section */
+        .hero {
+            text-align: center;
+            padding: 3rem 1rem;
+            background: linear-gradient(135deg, rgba(99, 102, 241, 0.1) 0%, rgba(15, 23, 42, 0) 100%);
+            border-radius: 16px;
+            border: 1px solid rgba(99, 102, 241, 0.2);
+            margin-bottom: 3rem;
+        }
+
+        .hero h1 {
+            font-size: 2.5rem;
+            margin-bottom: 1rem;
+            letter-spacing: -0.05em;
+        }
+
+        .hero h1 span {
+            background: linear-gradient(to right, #818cf8, #c084fc);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .hero p {
+            color: var(--text-muted);
+            font-size: 1.1rem;
+            max-width: 600px;
+            margin: 0 auto 1.5rem auto;
+        }
+
+        /* Section Titles */
+        .section-title {
+            font-size: 1.5rem;
+            margin-bottom: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 0.5rem;
+            border-left: 4px solid var(--accent-color);
+            padding-left: 0.75rem;
+        }
+
+        /* Ticket Grid & Cards */
+        .ticket-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(320px, 1fr));
+            gap: 2rem;
+            margin-bottom: 4rem;
+        }
+
+        .ticket-card {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            overflow: hidden;
+            transition: transform 0.3s, border-color 0.3s;
+        }
+
+        .ticket-card:hover {
+            transform: translateY(-5px);
+            border-color: rgba(99, 102, 241, 0.4);
+        }
+
+        .ticket-img-placeholder {
+            height: 160px;
+            background: linear-gradient(45deg, #1e1b4b 0%, #311042 100%);
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: var(--text-muted);
+            font-size: 0.9rem;
+            text-transform: uppercase;
+            letter-spacing: 0.1em;
+            border-bottom: 1px solid var(--border);
+            position: relative;
+        }
+
+        .badge-nft {
+            position: absolute;
+            top: 12px;
+            right: 12px;
+            background-color: rgba(15, 23, 42, 0.75);
+            border: 1px solid var(--accent-color);
+            color: #818cf8;
+            padding: 0.25rem 0.6rem;
+            border-radius: 20px;
+            font-size: 0.75rem;
+            font-weight: bold;
+        }
+
+        .ticket-info {
+            padding: 1.5rem;
+        }
+
+        .ticket-title {
+            font-size: 1.2rem;
+            font-weight: 600;
+            margin-bottom: 0.5rem;
+        }
+
+        .ticket-date {
+            color: var(--warning);
+            font-size: 0.85rem;
+            font-weight: 600;
+            margin-bottom: 1rem;
+            display: flex;
+            align-items: center;
+            gap: 0.25rem;
+        }
+
+        .ticket-metrics {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+            padding: 0.75rem 0;
+            border-top: 1px solid var(--border);
+            border-bottom: 1px solid var(--border);
+            margin-bottom: 1rem;
+            font-size: 0.85rem;
+        }
+
+        .metric-label {
+            color: var(--text-muted);
+            margin-bottom: 0.25rem;
+        }
+
+        .metric-value {
+            font-weight: bold;
+            color: var(--text-main);
+        }
+
+        .btn-buy {
+            width: 100%;
+            background-color: transparent;
+            color: var(--text-main);
+            border: 1px solid var(--border);
+            padding: 0.75rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            transition: all 0.3s;
+        }
+
+        .btn-buy:hover {
+            background-color: var(--accent-color);
+            border-color: var(--accent-color);
+        }
+
+        /* Organizer Dashboard / Minting Form Section */
+        .dashboard-section {
+            background-color: var(--card-bg);
+            border: 1px solid var(--border);
+            border-radius: 12px;
+            padding: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            gap: 0.5rem;
+        }
+
+        .form-group label {
+            font-size: 0.85rem;
+            color: var(--text-muted);
+            font-weight: 600;
+        }
+
+        .form-group input {
+            background-color: var(--bg-color);
+            border: 1px solid var(--border);
+            color: var(--text-main);
+            padding: 0.75rem;
+            border-radius: 8px;
+            outline: none;
+            transition: border-color 0.3s;
+        }
+
+        .form-group input:focus {
+            border-color: var(--accent-color);
+        }
+
+        .btn-submit {
+            grid-column: 1 / -1;
+            background-color: var(--success);
+            color: white;
+            border: none;
+            padding: 0.8rem;
+            border-radius: 8px;
+            cursor: pointer;
+            font-weight: 600;
+            font-size: 1rem;
+            transition: opacity 0.3s;
+            margin-top: 1rem;
+        }
+
+        .btn-submit:hover {
+            opacity: 0.9;
+        }
+
+        /* Footer */
+        footer {
+            text-align: center;
+            padding: 2rem;
+            color: var(--text-muted);
+            border-top: 1px solid var(--border);
+            font-size: 0.85rem;
+            margin-top: auto;
+        }
+
+        @media (max-width: 768px) {
+            .navbar {
+                flex-direction: column;
+                gap: 1rem;
+            }
+            .nav-links {
+                gap: 1rem;
+            }
+        }
+    </style>
+</head>
+<body>
+
+    <header>
+        <nav class="navbar">
+            <a href="#" class="logo">🎟️ Safe<span>Pass</span></a>
+            <ul class="nav-links">
+                <li><a href="#" class="active">Marketplace</a></li>
+                <li><a href="#">Create Event</a></li>
+                <li><a href="#">My Tickets</a></li>
+                <li><a href="#">Verify</a></li>
+            </ul>
+            <button class="btn-connect" id="connectBtn" onclick="simulateConnect()">Connect Wallet</button>
+        </nav>
+    </header>
+
+    <main>
+        
+        <section class="hero">
+            <h1>Decentralized & <span>Secure Ticketing</span></h1>
+            <p>An anti-scalping dApp ecosystem built on blockchain technology to ensure absolute transparency, integrated price caps, and secure secondary market trading.</p>
+        </section>
+
+        <section>
+            <h2 class="section-title">Active Events & Ticket Markets</h2>
+            <div class="ticket-grid">
+                
+                <div class="ticket-card">
+                    <div class="ticket-img-placeholder">
+                        <span class="badge-nft">ERC-721</span>
+                        Wrocław Tech Summit 2026
+                    </div>
+                    <div class="ticket-info">
+                        <div class="ticket-title">Wrocław Tech Summit 2026</div>
+                        <div class="ticket-date">📅 July 15, 2026 - 09:00</div>
+                        <div class="ticket-metrics">
+                            <div>
+                                <div class="metric-label">Current Price</div>
+                                <div class="metric-value">0.015 ETH</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Max Price Cap</div>
+                                <div class="metric-value">0.025 ETH</div>
+                            </div>
+                        </div>
+                        <button class="btn-buy" onclick="alert('Smart contract transaction initiated!')">Purchase Ticket</button>
+                    </div>
+                </div>
+
+                <div class="ticket-card">
+                    <div class="ticket-img-placeholder" style="background: linear-gradient(45deg, #064e3b 0%, #022c22 100%);">
+                        <span class="badge-nft">ERC-721</span>
+                        Cyber Sound Festival
+                    </div>
+                    <div class="ticket-info">
+                        <div class="ticket-title">Cyber Sound Festival</div>
+                        <div class="ticket-date">📅 August 22, 2026 - 20:00</div>
+                        <div class="ticket-metrics">
+                            <div>
+                                <div class="metric-label">Current Price</div>
+                                <div class="metric-value">0.022 ETH</div>
+                            </div>
+                            <div>
+                                <div class="metric-label">Max Price Cap</div>
+                                <div class="metric-value">0.035 ETH</div>
+                            </div>
+                        </div>
+                        <button class="btn-buy" onclick="alert('Smart contract transaction initiated!')">Purchase Ticket</button>
+                    </div>
+                </div>
+
+            </div>
+        </section>
+
+        <section class="dashboard-section">
+            <h2 class="section-title" style="border-left-color: var(--success);">Event Organizer Control Panel (Minting)</h2>
+            <p style="color: var(--text-muted); font-size: 0.9rem; margin-bottom: 1rem;">Deploy a new smart-contract regulated event to the blockchain network by defining initial ticket rules and resale boundaries.</p>
+            
+            <form onsubmit="event.preventDefault(); alert('Event contract generated and deployed successfully!');">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="eventName">Event Name</label>
+                        <input type="text" id="eventName" placeholder="e.g., Electronic Music Night" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="ticketSupply">Total Ticket Supply</label>
+                        <input type="number" id="ticketSupply" placeholder="e.g., 500" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="basePrice">Initial Price (ETH)</label>
+                        <input type="text" id="basePrice" placeholder="e.g., 0.015" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="priceCap">Maximum Resale Cap (ETH)</label>
+                        <input type="text" id="priceCap" placeholder="e.g., 0.025" required>
+                    </div>
+                    <button type="submit" class="btn-submit">Mint Event & Generate Smart Contract</button>
+                </div>
+            </form>
+        </section>
+
+    </main>
+
+    <footer>
+        <p>&copy; 2026 SafePass Protocol. Built for Bachelor's Thesis Framework - Computer Science.</p>
+    </footer>
+
+    <script>
+        function simulateConnect() {
+            const btn = document.getElementById('connectBtn');
+            if(btn.innerText === "Connect Wallet") {
+                btn.innerText = "0x71C...3a9F (Connected)";
+                btn.style.backgroundColor = "var(--success)";
+            } else {
+                btn.innerText = "Connect Wallet";
+                btn.style.backgroundColor = "var(--accent-color)";
+            }
+        }
+    </script>
+</body>
+</html>
